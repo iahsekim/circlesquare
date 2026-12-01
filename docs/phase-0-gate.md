@@ -1,6 +1,6 @@
 # Phase 0 gate review
 
-Reviewed December 1, 2026. **Status: not passed yet.** Everything that can be checked without a Supabase project and real phones passes. Four items still need Mike.
+Reviewed December 1, 2026. **Status: not passed yet.** The database is live on the development project and passes its checks there. The phone test, the first run of the GitHub checks, email sign-in and crash reporting are still open.
 
 ## What was checked and the result
 
@@ -17,14 +17,16 @@ Reviewed December 1, 2026. **Status: not passed yet.** Everything that can be ch
 | Tests catch a broken rule | Pass: three rules were broken on purpose and the tests failed each time |
 | Dependency audit of what ships | No high or critical findings. 3 moderate, see Findings |
 | iOS and Android bundles compile | Pass (`expo export` for both) |
+| Migration applied to the `circlesquare-dev` Supabase project (Postgres 17) | Pass |
+| Access checks on the real project, with Supabase's own roles and `auth.uid()` | 32 of 32 pass, including the cross-team checks. Run in a transaction that was rolled back, leaving no test data |
+| Real project state | 7 of 7 tables have row-level security, 17 policies, no privileges for signed-out visitors |
+| Supabase security advisor | No errors. 1 warning, see Finding 6 |
 
 ## Not checked yet, and why
 
 | Item | Why | Who |
 | --- | --- | --- |
-| Migration applied to a real Supabase project | No project exists yet | Claude, once Mike approves creating it |
-| Supabase security advisor | Needs the project | Claude |
-| Email sign-in end to end | Needs the project and its email settings | Mike and Claude |
+| Email sign-in end to end | Needs the app running against the project, and a look at the project's email settings | Mike and Claude |
 | App running on a real iPhone and Android phone | Needs Mike's Expo and Apple accounts | Mike |
 | The CI workflow on GitHub | Needs the repo. The workflow file is written but has never run | Mike creates the repo, Claude pushes |
 | gitleaks full-history scan | Runs in CI only | Same |
@@ -70,15 +72,16 @@ No date of birth is collected yet. The age gate arrives in Phase 1.
 | # | Finding | Severity | Status |
 | --- | --- | --- | --- |
 | 1 | `minimatch` advisory (3 moderate) reached through `@expo/fingerprint`, a build tool inside Expo. It does not run in the app people download. The only automatic fix downgrades Expo by six versions. | Low | Accepted. Recheck at each Expo update |
-| 2 | The access tests run on plain Postgres with a stand-in for Supabase's roles and `auth.uid()`. Supabase's own `postgres` role is not a superuser, so the helper functions must be confirmed there. | Medium | Open until the migration runs on the dev project |
+| 2 | The full access tests run on plain Postgres with a stand-in for Supabase's roles and `auth.uid()`. | Medium | Closed. A 32-check subset passed on the real project on December 1, 2026 |
 | 3 | Access tests are plain SQL run by `psql`, not pgTAP as the plan said. pgTAP could not be installed in this workspace. The tests work the same way in CI. | Low | Decide in Phase 1 whether to convert |
 | 4 | Retired teams are still visible to their members through the API. The app hides them. | Low | Fix in Phase 1 with the roster work |
 | 5 | An account cannot be deleted yet, because profile rows are never hard-deleted. | Low | Planned for Phase 6 (deletion jobs) |
+| 6 | Supabase's advisor warns that `create_org_with_team` runs with elevated rights and can be called by any signed-in person. This is on purpose: it is the only way to found an org, it acts only for the caller, and it is covered by tests. Nothing limits how many orgs one person can create. | Low | Accepted. Add a per-person limit in Phase 1 |
 
 No high-severity finding is open.
 
 ## Deviations from the build plan
 
-- One Supabase project (development) is proposed now instead of three. Staging and production can wait until testers need them.
+- One Supabase project (development, `circlesquare-dev`, US East) exists now instead of three. Staging and production can wait until testers need them.
 - The key name in the app is `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, following Expo's current Supabase guide.
 - The session is stored with `expo-sqlite`'s local storage, also following that guide.
