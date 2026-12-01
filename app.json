@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "circlesquare",
+    "name": "CircleSquare",
     "slug": "circlesquare",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,6 +25,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-sqlite",
       [
         "expo-splash-screen",
         {
