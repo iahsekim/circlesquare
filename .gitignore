@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# environment files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# test output
+coverage/

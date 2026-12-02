@@ -1,56 +1,27 @@
-# Welcome to your Expo app 👋
+# CircleSquare
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile-first team app for high school, college and club sports, by LuchaFit.
 
-## Get started
+The build plan, data model and district checklist live in Claude docs. The rules for working in this repo are in [CLAUDE.md](CLAUDE.md).
 
-1. Install dependencies
+## First-time setup
 
-   ```bash
-   npm install
-   ```
+1. Install Node 22 and run `npm install`.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase URL and publishable key for the development project.
+3. Run `npm start` and open the app in a development build or simulator.
 
-2. Start the app
+## Checks
 
-   ```bash
-   npx expo start
-   ```
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Type check, lint, secret check, and unit tests with coverage |
+| `npm run test:db` | Applies every migration to a throwaway Postgres database and runs the access tests |
+| `npm audit --omit=dev --audit-level=high` | Fails on a high or critical finding in anything that ships |
 
-In the output, you'll find options to open the app in a
+The same checks run on every pull request (`.github/workflows/checks.yml`).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+`npm run test:db` needs a Postgres 16 server you can reach with `psql`. It never touches a Supabase project.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Database
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Migrations are in `supabase/migrations/`. Apply them to the development project with the Supabase CLI (`supabase db push`) or through Claude. Never edit a migration after it has merged. Add a new one.

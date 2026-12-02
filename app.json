@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "circlesquare",
+    "name": "CircleSquare",
     "slug": "circlesquare",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,11 +20,12 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
+      "expo-sqlite",
       [
         "expo-splash-screen",
         {
