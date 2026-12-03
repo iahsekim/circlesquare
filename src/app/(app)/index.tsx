@@ -62,7 +62,8 @@ export default function MyTeamsScreen() {
         )}
         ListFooterComponent={
           <View style={styles.actions}>
-            <Button label="Create a team" onPress={() => router.push('/create-team')} />
+            <Button label="Join a team with a code" onPress={() => router.push('/join')} />
+            <Button label="Create a team" onPress={() => router.push('/create-team')} quiet />
             <Button label="Sign out" onPress={() => supabase.auth.signOut()} quiet />
           </View>
         }

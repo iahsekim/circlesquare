@@ -10,14 +10,14 @@ begin;
 --   c = athlete on Team One          d = parent on Team One
 --   e = assistant coach on Team One  f = outsider with no team
 --   h = head coach of Team Three (Org One), not an org admin
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000000a', 'a@example.test'),
-  ('00000000-0000-0000-0000-00000000000b', 'b@example.test'),
-  ('00000000-0000-0000-0000-00000000000c', 'c@example.test'),
-  ('00000000-0000-0000-0000-00000000000d', 'd@example.test'),
-  ('00000000-0000-0000-0000-00000000000e', 'e@example.test'),
-  ('00000000-0000-0000-0000-00000000000f', 'f@example.test'),
-  ('00000000-0000-0000-0000-000000000011', 'h@example.test');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@example.test', '{"birth_date":"1985-01-01"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@example.test', '{"birth_date":"1985-01-01"}'),
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.test', null),
+  ('00000000-0000-0000-0000-00000000000d', 'd@example.test', '{"birth_date":"1985-01-01"}'),
+  ('00000000-0000-0000-0000-00000000000e', 'e@example.test', '{"birth_date":"1985-01-01"}'),
+  ('00000000-0000-0000-0000-00000000000f', 'f@example.test', null),
+  ('00000000-0000-0000-0000-000000000011', 'h@example.test', '{"birth_date":"1985-01-01"}');
 
 create table tests.ids (key text primary key, id uuid not null);
 grant select on tests.ids to anon, authenticated;

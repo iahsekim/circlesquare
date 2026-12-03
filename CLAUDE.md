@@ -9,7 +9,7 @@ Three kinds of people use it: coaches, athletes (13 and older) and parents.
 
 1. **No one-on-one conversations.** No feature, screen, link or API call may let two people talk privately. Groups have three or more members.
 2. **The team belongs to the org, not the coach.** Only an org admin creates, retires or moves a team.
-3. **Every row traces to an `org_id`.** Every table has row-level security turned on in the same migration that creates it.
+3. **Every row traces to an `org_id`.** Every table has row-level security turned on in the same migration that creates it. The only exceptions are tables about a person rather than a team (`profiles`, `guardianships`, `consents`): they trace to a `profiles.id` instead, and are reached only by that person, their verified parent, or staff of a team the person is on.
 4. **Roles live on `team_memberships`,** never on the account.
 5. **No hard deletes.** Rows carry `deleted_at`. `DELETE` is revoked and blocked by a trigger.
 6. **Sport-specific logic lives only in sport pack configuration,** never in app code or table design.
@@ -53,6 +53,8 @@ npm start          # run the app
 - Helper functions used by policies live in the `private` schema, are `security definer`, and pin `search_path = ''`.
 - Each migration ends by granting `authenticated` only the columns it may change. `anon` gets nothing.
 - Identity columns (`id`, `org_id`, owner columns, `created_at`) are frozen by the `private.block_identity_change` trigger.
+- Birth dates are kept only for people aged 13 to 17. Adults keep only `adult_confirmed_at`; under-13s keep only `underage_blocked_at`. The app can never select `birth_date`; it asks `my_age_status()`.
+- Invite and parent codes are never selectable. They are returned once by the function that creates them.
 - Sensitive changes are written to `audit_log` by the `private.write_audit` trigger. The audit log is append-only.
 
 ## Coverage rules

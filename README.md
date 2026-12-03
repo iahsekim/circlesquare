@@ -25,3 +25,10 @@ The same checks run on every pull request (`.github/workflows/checks.yml`).
 ## Database
 
 Migrations are in `supabase/migrations/`. Apply them to the development project with the Supabase CLI (`supabase db push`) or through Claude. Never edit a migration after it has merged. Add a new one.
+
+## Supabase project setup (done by hand, once per project)
+
+These settings live in the Supabase dashboard, not in migrations.
+
+1. **Email templates send a code, not a link.** In Authentication → Email Templates, the "Magic Link" and "Confirm signup" templates must show `{{ .Token }}` and must not rely on `{{ .ConfirmationURL }}`. The app only accepts a typed code.
+2. **Sign-ups stay open** (Authentication → Sign In / Providers → Email). New accounts are created only from the "Create an account" path, which sends a date of birth with the request. The database refuses anyone under 13 before an account exists.
