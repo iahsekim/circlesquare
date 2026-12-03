@@ -17,16 +17,35 @@ export const codeSchema = z
 
 type AuthClient = Pick<SupabaseClient, 'auth'>;
 
-/** Emails a one-time sign-in code. Creates the account on first use. */
-export async function requestSignInCode(client: AuthClient, email: string): Promise<Result<string>> {
+/**
+ * Emails a one-time sign-in code.
+ *
+ * With a birth date, this is a new account: the date travels with the
+ * sign-up so the database can apply the age rules. Without one, this is a
+ * sign-in, and no account is created if the address is not known.
+ */
+export async function requestSignInCode(
+  client: AuthClient,
+  email: string,
+  newAccountBirthDate?: string,
+): Promise<Result<string>> {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return fail(firstIssue(parsed.error));
 
   const { error } = await client.auth.signInWithOtp({
     email: parsed.data,
-    options: { shouldCreateUser: true },
+    options:
+      newAccountBirthDate === undefined
+        ? { shouldCreateUser: false }
+        : { shouldCreateUser: true, data: { birth_date: newAccountBirthDate } },
   });
-  if (error) return fail('We could not send the code. Check the address and try again.');
+  if (error) {
+    return fail(
+      newAccountBirthDate === undefined
+        ? 'We could not send the code. Check the address, or create an account if you are new.'
+        : 'We could not send the code. Check the address and try again.',
+    );
+  }
   return ok(parsed.data);
 }
 

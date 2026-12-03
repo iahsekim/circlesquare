@@ -33,7 +33,7 @@ describe('codeSchema', () => {
 });
 
 describe('requestSignInCode', () => {
-  it('sends the cleaned address and returns it', async () => {
+  it('signs in without creating an account when no birth date is given', async () => {
     const { client, signInWithOtp } = fakeAuth();
     await expect(requestSignInCode(client, ' Coach@Example.test ')).resolves.toEqual({
       ok: true,
@@ -41,7 +41,19 @@ describe('requestSignInCode', () => {
     });
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: 'coach@example.test',
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: false },
+    });
+  });
+
+  it('creates an account and sends the birth date with it', async () => {
+    const { client, signInWithOtp } = fakeAuth();
+    await expect(requestSignInCode(client, 'new@example.test', '2010-04-09')).resolves.toEqual({
+      ok: true,
+      value: 'new@example.test',
+    });
+    expect(signInWithOtp).toHaveBeenCalledWith({
+      email: 'new@example.test',
+      options: { shouldCreateUser: true, data: { birth_date: '2010-04-09' } },
     });
   });
 
@@ -52,9 +64,18 @@ describe('requestSignInCode', () => {
     expect(signInWithOtp).not.toHaveBeenCalled();
   });
 
-  it('returns a plain message, not the server error, when sending fails', async () => {
+  it('points a sign-in failure at creating an account, without the server error', async () => {
     const { client } = fakeAuth({ otpError: true });
     const result = await requestSignInCode(client, 'coach@example.test');
+    expect(result).toEqual({
+      ok: false,
+      message: 'We could not send the code. Check the address, or create an account if you are new.',
+    });
+  });
+
+  it('returns a plain message when a new account cannot be sent a code', async () => {
+    const { client } = fakeAuth({ otpError: true });
+    const result = await requestSignInCode(client, 'new@example.test', '2010-04-09');
     expect(result).toEqual({ ok: false, message: 'We could not send the code. Check the address and try again.' });
   });
 });
